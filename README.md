@@ -10,8 +10,9 @@ en cualquier hosting compartido (pensado para Hostinger) con MySQL.
 
 - **Un link para cargar datos** (rol "editor"): `index.php?t=TOKEN_ATLETA`.
   Es el que usa el chico desde el celular. Elige qué actividad cargar
-  tocando una tarjeta (Peso, Desayuno, Gimnasio, Agua, Sueño, Nota), completa
-  2-3 campos y listo.
+  tocando una tarjeta (Peso, Comida, Gimnasio, Agua, Sueño, Nota), completa
+  2-3 campos y listo. Los campos numéricos abren el teclado numérico del
+  celular y aceptan tanto coma como punto para los decimales.
 - **Uno o más links de solo lectura** (rol "viewer"):
   `index.php?t=TOKEN_VIEWER` (redirige directo a la vista semanal). Se los
   compartís vos al preparador físico, al coach en Europa, a la familia, etc.
@@ -36,6 +37,10 @@ en cualquier hosting compartido (pensado para Hostinger) con MySQL.
 3. **Configurar**: copiá `config.sample.php` como `config.php` (en el mismo
    lugar) y completá:
    - `athlete_name`: el nombre del chico.
+   - `profile_photo` / `cover_photo` (opcional): subí las fotos a la carpeta
+     `assets/` y poné ahí el nombre del archivo, ej: `'assets/perfil.jpg'`.
+     Si las dejás en `null`, se muestra un círculo con las iniciales del
+     nombre en su lugar.
    - `db`: el DSN de MySQL con los datos del paso 1.
    - `tokens.editor`: un texto largo y random (por ejemplo generado con
      `php -r "echo bin2hex(random_bytes(16));"` desde tu compu, o cualquier
@@ -70,7 +75,7 @@ Google Doc compartido "cualquiera con el link"). Por eso:
 | Actividad | Campos |
 |---|---|
 | Peso | Kilos |
-| Desayuno / Almuerzo / Cena | Sí/No + nota opcional |
+| Comida (Desayuno / Almuerzo / Merienda / Cena / Comida extra) | Se elige cuál desde un desplegable, después Sí/No + nota opcional |
 | Gimnasio | Duración, calorías (reloj), sensación (fácil/medio/difícil/muy difícil), notas |
 | Entrenamiento en agua | Duración, viento, cantidad de viradas/trasluchadas, sensación, link al archivo GPS (Garmin Connect, etc.), notas |
 | Sueño | Horas, calidad |

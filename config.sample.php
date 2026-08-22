@@ -7,6 +7,12 @@ return [
     // Nombre del atleta, se muestra en el título de la app.
     'athlete_name' => 'Nombre del Atleta',
 
+    // Foto de perfil (círculo) y de portada (banner ancho arriba de todo).
+    // Subí las imágenes a la carpeta assets/ y poné acá la ruta relativa.
+    // Si las dejás en null, se muestra un avatar con las iniciales del nombre.
+    'profile_photo' => null, // ej: 'assets/perfil.jpg'
+    'cover_photo' => null,   // ej: 'assets/portada.jpg'
+
     // Zona horaria para que "hoy" y las fechas sean correctas.
     'timezone' => 'America/Argentina/Buenos_Aires',
 

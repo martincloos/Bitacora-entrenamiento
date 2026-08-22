@@ -39,7 +39,7 @@ foreach ($rows as $row) {
         $waterCount++;
         $waterMinutes += (int) ($row['duration_min'] ?? 0);
     }
-    if (in_array($row['type'], ['breakfast', 'lunch', 'dinner'], true)) {
+    if (bitacora_is_meal_type($row['type'])) {
         $mealsTotal++;
         if ((int) $row['meal_yesno'] === 1) {
             $mealsYes++;
@@ -90,6 +90,7 @@ function bitacora_sparkline(array $points): string
 
 $prevRef = (new DateTime($weekStart))->modify('-7 days')->format('Y-m-d');
 $nextRef = (new DateTime($weekStart))->modify('+7 days')->format('Y-m-d');
+$subtitle = bitacora_day_label($weekStart) . ' — ' . bitacora_day_label($weekEnd);
 ?>
 <!doctype html>
 <html lang="es">
@@ -100,14 +101,11 @@ $nextRef = (new DateTime($weekStart))->modify('+7 days')->format('Y-m-d');
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-<header class="top">
-    <h1>📊 Semana de <?= h($config['athlete_name']) ?></h1>
-    <p><?= h(bitacora_day_label($weekStart)) ?> — <?= h(bitacora_day_label($weekEnd)) ?></p>
-</header>
+<?php include __DIR__ . '/templates/header.php'; ?>
 <main>
     <div class="week-nav">
-        <a class="btn secondary small" href="<?= h(bitacora_url('week.php', ['t' => $token, 'ref' => $prevRef])) ?>">← Semana anterior</a>
-        <a class="btn secondary small" href="<?= h(bitacora_url('week.php', ['t' => $token, 'ref' => $nextRef])) ?>">Semana siguiente →</a>
+        <a class="btn secondary small" href="<?= h(bitacora_url('week.php', ['t' => $token, 'ref' => $prevRef])) ?>"><?= bitacora_icon('chevron-left') ?> Semana anterior</a>
+        <a class="btn secondary small" href="<?= h(bitacora_url('week.php', ['t' => $token, 'ref' => $nextRef])) ?>">Semana siguiente <?= bitacora_icon('chevron-right') ?></a>
     </div>
 
     <?php if ($weightHistory): ?>
@@ -161,7 +159,7 @@ $nextRef = (new DateTime($weekStart))->modify('+7 days')->format('Y-m-d');
                     $meta = $types[$e['type']] ?? ['icon' => '•', 'label' => $e['type']];
                     $bits = [];
                     if ($e['type'] === 'weight') $bits[] = $e['weight_kg'] . ' kg';
-                    if (in_array($e['type'], ['breakfast', 'lunch', 'dinner'], true)) $bits[] = $e['meal_yesno'] ? 'Sí' : 'No';
+                    if (bitacora_is_meal_type($e['type'])) $bits[] = $e['meal_yesno'] ? 'Sí' : 'No';
                     if ($e['duration_min']) $bits[] = $e['duration_min'] . ' min';
                     if ($e['calories']) $bits[] = $e['calories'] . ' kcal';
                     if ($e['rpe']) $bits[] = $e['rpe'];
@@ -173,12 +171,12 @@ $nextRef = (new DateTime($weekStart))->modify('+7 days')->format('Y-m-d');
                     if ($e['notes']) $bits[] = $e['notes'];
                 ?>
                 <li>
-                    <span class="icon"><?= $meta['icon'] ?></span>
+                    <span class="icon"><?= bitacora_icon($meta['icon']) ?></span>
                     <span class="details">
                         <strong><?= h($meta['label']) ?></strong>
                         <span class="meta"><?= h(implode(' · ', $bits)) ?></span>
                         <?php if ($e['link_url']): ?>
-                            <br><a class="file-link" href="<?= h($e['link_url']) ?>" target="_blank" rel="noopener">🔗 Ver archivo GPS</a>
+                            <br><a class="file-link" href="<?= h($e['link_url']) ?>" target="_blank" rel="noopener"><?= bitacora_icon('link') ?> Ver archivo GPS</a>
                         <?php endif; ?>
                     </span>
                 </li>
@@ -189,9 +187,9 @@ $nextRef = (new DateTime($weekStart))->modify('+7 days')->format('Y-m-d');
     <?php endforeach; ?>
 
     <div class="top-actions">
-        <button class="btn secondary" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+        <button class="btn secondary" onclick="window.print()"><?= bitacora_icon('printer') ?> Imprimir / Guardar PDF</button>
         <?php if ($role === 'editor'): ?>
-            <a class="btn secondary" href="<?= h(bitacora_url('index.php', ['t' => $token])) ?>">← Volver a hoy</a>
+            <a class="btn secondary" href="<?= h(bitacora_url('index.php', ['t' => $token])) ?>"><?= bitacora_icon('chevron-left') ?> Volver a hoy</a>
         <?php endif; ?>
     </div>
 </main>

@@ -21,22 +21,75 @@ body {
     padding-bottom: 3rem;
 }
 
-header.top {
+.icon-svg {
+    width: 1.3em;
+    height: 1.3em;
+    vertical-align: -0.22em;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.icon-btn {
+    width: 1.1em;
+    height: 1.1em;
+    vertical-align: middle;
+}
+
+.icon-label {
+    display: inline-flex;
+    color: var(--purple);
+}
+
+header.profile-header {
     background: var(--purple);
-    color: #fff;
-    padding: 1.1rem 1rem;
+}
+
+header.profile-header .cover {
+    height: 130px;
+    background: linear-gradient(135deg, var(--purple), var(--purple-dark));
+    background-size: cover;
+    background-position: center;
+}
+
+header.profile-header .profile-body {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 1rem 1.1rem;
     text-align: center;
 }
 
-header.top h1 {
-    margin: 0;
-    font-size: 1.2rem;
+header.profile-header .avatar-wrap {
+    margin-top: -42px;
+    margin-bottom: 0.5rem;
 }
 
-header.top p {
+header.profile-header .avatar {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    background-color: #efe9fb;
+    background-size: cover;
+    background-position: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.4rem;
+    color: var(--purple-dark);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+header.profile-header h1 {
+    margin: 0.1rem 0 0;
+    font-size: 1.2rem;
+    color: var(--text);
+}
+
+header.profile-header .subtitle {
     margin: 0.2rem 0 0;
     font-size: 0.85rem;
-    opacity: 0.9;
+    color: var(--muted);
 }
 
 main {
@@ -124,8 +177,12 @@ details.type-card summary::-webkit-details-marker { display: none; }
 
 details.type-card .icon {
     display: block;
-    font-size: 1.6rem;
-    margin-bottom: 0.2rem;
+    margin: 0 auto 0.3rem;
+}
+
+details.type-card .icon .icon-svg {
+    width: 1.7rem;
+    height: 1.7rem;
 }
 
 details.type-card[open] summary {
@@ -165,16 +222,22 @@ details.type-card[open] summary {
 
 .yesno-buttons button {
     flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
     padding: 0.8rem;
     border-radius: 10px;
     border: 1px solid var(--border);
     background: #fff;
-    font-size: 1.4rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
     cursor: pointer;
 }
 
-.yesno-buttons button.yes { border-color: var(--green); }
-.yesno-buttons button.no { border-color: var(--red); }
+.yesno-buttons button.yes { border-color: var(--green); color: var(--green); }
+.yesno-buttons button.no { border-color: var(--red); color: var(--red); }
 
 .entry-list {
     list-style: none;
@@ -192,7 +255,8 @@ details.type-card[open] summary {
 
 .entry-list li:last-child { border-bottom: none; }
 
-.entry-list .icon { font-size: 1.4rem; }
+.entry-list .icon { color: var(--purple); }
+.entry-list .icon .icon-svg { width: 1.5rem; height: 1.5rem; }
 
 .entry-list .details { flex: 1; }
 
@@ -277,7 +341,7 @@ footer.links {
 }
 
 @media print {
-    header.top, .top-actions, form, .btn, details.type-card summary { display: none !important; }
+    header.profile-header, .top-actions, form, .btn, details.type-card summary { display: none !important; }
     details.type-card { display: none; }
     body { background: #fff; }
 }

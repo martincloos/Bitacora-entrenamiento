@@ -21,13 +21,22 @@ if (!isset($types[$type])) {
 
 $date = bitacora_valid_date($_POST['date'] ?? null);
 
+/** Acepta "72.5" o "72,5" (teclado numérico de celular en español usa coma). */
 function num($value): ?float
 {
-    return ($value === null || $value === '') ? null : (float) $value;
+    if ($value === null) {
+        return null;
+    }
+    $value = str_replace(',', '.', trim((string) $value));
+    return ($value === '' || !is_numeric($value)) ? null : (float) $value;
 }
 function intval_or_null($value): ?int
 {
-    return ($value === null || $value === '') ? null : (int) $value;
+    if ($value === null) {
+        return null;
+    }
+    $value = str_replace(',', '.', trim((string) $value));
+    return ($value === '' || !is_numeric($value)) ? null : (int) round((float) $value);
 }
 function str_or_null(?string $value): ?string
 {
@@ -53,7 +62,9 @@ $fields = [
 switch ($type) {
     case 'breakfast':
     case 'lunch':
+    case 'snack':
     case 'dinner':
+    case 'extra':
         $fields['meal_yesno'] = isset($_POST['meal_yesno']) ? (int) $_POST['meal_yesno'] : null;
         break;
     case 'weight':

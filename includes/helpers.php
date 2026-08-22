@@ -7,15 +7,34 @@ declare(strict_types=1);
 function bitacora_entry_types(): array
 {
     return [
-        'weight' => ['icon' => '⚖️', 'label' => 'Peso'],
-        'breakfast' => ['icon' => '🍳', 'label' => 'Desayuno'],
-        'lunch' => ['icon' => '🍽️', 'label' => 'Almuerzo'],
-        'dinner' => ['icon' => '🌙', 'label' => 'Cena'],
-        'gym' => ['icon' => '🏋️', 'label' => 'Gimnasio'],
-        'water' => ['icon' => '⛵', 'label' => 'Entrenamiento en agua'],
-        'sleep' => ['icon' => '😴', 'label' => 'Sueño'],
-        'note' => ['icon' => '📝', 'label' => 'Nota libre'],
+        'weight' => ['icon' => 'scale', 'label' => 'Peso'],
+        'breakfast' => ['icon' => 'utensils', 'label' => 'Desayuno'],
+        'lunch' => ['icon' => 'utensils', 'label' => 'Almuerzo'],
+        'snack' => ['icon' => 'utensils', 'label' => 'Merienda'],
+        'dinner' => ['icon' => 'utensils', 'label' => 'Cena'],
+        'extra' => ['icon' => 'utensils', 'label' => 'Comida extra'],
+        'gym' => ['icon' => 'dumbbell', 'label' => 'Gimnasio'],
+        'water' => ['icon' => 'sailboat', 'label' => 'Entrenamiento en agua'],
+        'sleep' => ['icon' => 'moon', 'label' => 'Sueño'],
+        'note' => ['icon' => 'note', 'label' => 'Nota libre'],
     ];
+}
+
+/** Los tipos que se cargan juntos bajo la tarjeta única "Comida". */
+function bitacora_meal_types(): array
+{
+    return [
+        'breakfast' => 'Desayuno',
+        'lunch' => 'Almuerzo',
+        'snack' => 'Merienda',
+        'dinner' => 'Cena',
+        'extra' => 'Comida extra',
+    ];
+}
+
+function bitacora_is_meal_type(string $type): bool
+{
+    return array_key_exists($type, bitacora_meal_types());
 }
 
 function bitacora_today(): string
@@ -57,4 +76,48 @@ function bitacora_url(string $file, array $params = []): string
 {
     $query = http_build_query($params);
     return $file . ($query ? '?' . $query : '');
+}
+
+/** Iniciales para el avatar de respaldo cuando no hay foto de perfil configurada. */
+function bitacora_initials(string $name): string
+{
+    $initials = '';
+    foreach (preg_split('/\s+/', trim($name)) as $part) {
+        if ($part !== '') {
+            $initials .= mb_strtoupper(mb_substr($part, 0, 1));
+        }
+        if (mb_strlen($initials) >= 2) {
+            break;
+        }
+    }
+    return $initials !== '' ? $initials : '?';
+}
+
+/**
+ * Íconos SVG monolínea (sin dependencias externas) para reemplazar los emojis.
+ * Devuelve markup ya listo para imprimir (heredan el color de texto vía currentColor).
+ */
+function bitacora_icon(string $name, string $class = 'icon-svg'): string
+{
+    $paths = [
+        'scale' => '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 13.5a3 3 0 1 1 6 0"/><path d="M12 13.5V11"/>',
+        'utensils' => '<path d="M6 2v7a2 2 0 0 0 2 2v11"/><path d="M6 2v7"/><path d="M9 2v7"/><path d="M18 2c-1.6 1.4-2.2 3.3-2.2 6.2S16.4 13.6 18 15v7"/>',
+        'dumbbell' => '<path d="M6.5 6.5l11 11"/><path d="M4.5 8.5 3 10l2 2M19.5 15.5l2 2-2 2M7.5 4.5l-2 2 2 2M16.5 19.5l2 2 2-2"/>',
+        'sailboat' => '<path d="M3 18h18"/><path d="M12 3v11"/><path d="M12 4c2.8 1 4.5 4 4.5 8H12"/><path d="M12 9c-2 .2-3.6 1.6-4.4 4H12"/>',
+        'moon' => '<path d="M20 14.2A8.5 8.5 0 1 1 9.8 4a7 7 0 0 0 10.2 10.2Z"/>',
+        'note' => '<path d="M5 3h11l4 4v14H5z"/><path d="M16 3v4h4"/><path d="M8.5 11h7M8.5 15h7M8.5 7h3"/>',
+        'check' => '<path d="M5 13l4 4 10-10"/>',
+        'x' => '<path d="M6 6l12 12M18 6L6 18"/>',
+        'calendar' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>',
+        'printer' => '<path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="1"/><path d="M6 17v4h12v-4"/>',
+        'link' => '<path d="M9.5 14.5l5-5"/><path d="M13 5.5l1-1a4 4 0 1 1 5.5 5.8l-1.2 1.2"/><path d="M11 18.5l-1 1a4 4 0 1 1-5.5-5.8l1.2-1.2"/>',
+        'chevron-left' => '<path d="M14 6l-6 6 6 6"/>',
+        'chevron-right' => '<path d="M10 6l6 6-6 6"/>',
+        'trash' => '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6.5 7l1 13h9l1-13"/>',
+        'camera' => '<path d="M4 8h3.2l1.8-2h6l1.8 2H20v11H4z"/><circle cx="12" cy="13.5" r="3.3"/>',
+    ];
+    $inner = $paths[$name] ?? '';
+    return '<svg class="' . htmlspecialchars($class, ENT_QUOTES, 'UTF-8') . '" viewBox="0 0 24 24" '
+        . 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        . $inner . '</svg>';
 }
