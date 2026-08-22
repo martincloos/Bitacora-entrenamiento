@@ -148,13 +148,9 @@ main {
 }
 
 .grid-types {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.6rem;
-}
-
-@media (min-width: 480px) {
-    .grid-types { grid-template-columns: repeat(4, 1fr); }
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
 }
 
 details.type-card {
@@ -167,22 +163,40 @@ details.type-card {
 details.type-card summary {
     list-style: none;
     cursor: pointer;
-    padding: 0.9rem 0.5rem;
-    text-align: center;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.65rem 0.9rem;
     font-weight: 600;
     font-size: 0.95rem;
 }
 
 details.type-card summary::-webkit-details-marker { display: none; }
 
+details.type-card summary::after {
+    content: '';
+    margin-left: auto;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-right: 2px solid var(--muted);
+    border-bottom: 2px solid var(--muted);
+    transform: rotate(-45deg);
+    flex-shrink: 0;
+}
+
+details.type-card[open] summary::after {
+    transform: rotate(45deg);
+}
+
 details.type-card .icon {
-    display: block;
-    margin: 0 auto 0.3rem;
+    display: flex;
+    color: var(--purple);
+    flex-shrink: 0;
 }
 
 details.type-card .icon .icon-svg {
-    width: 1.7rem;
-    height: 1.7rem;
+    width: 1.4rem;
+    height: 1.4rem;
 }
 
 details.type-card[open] summary {
@@ -326,10 +340,10 @@ input[type="range"] {
 }
 
 .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
     clip: rect(0 0 0 0);
     white-space: nowrap;
 }
