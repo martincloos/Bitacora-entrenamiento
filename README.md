@@ -25,6 +25,12 @@ en cualquier hosting compartido (pensado para Hostinger) con MySQL.
 - Los datos se guardan en una base de datos (MySQL o SQLite). No hace falta
   ninguna tabla creada a mano: la app crea la tabla sola la primera vez que
   se usa.
+- **Fotos de comida**: al cargar una comida, el botón "Sacar foto" abre
+  directo la cámara del celular. Antes de guardar se puede repetir la foto
+  las veces que haga falta. Las fotos se guardan comprimidas (máx. 1600px de
+  lado, ~1-2MB o menos) en la carpeta `uploads/` para no ocupar mucho
+  espacio del hosting. Si después de guardado ven que la foto quedó mal,
+  se borra el registro (ícono de tacho) y se vuelve a cargar.
 
 ## Instalación en Hostinger
 
@@ -48,9 +54,9 @@ en cualquier hosting compartido (pensado para Hostinger) con MySQL.
    - `tokens.viewers`: una lista de tokens igual de largos, uno por cada
      link de solo lectura que quieras repartir (podés poner uno solo y
      compartirlo a todos, o uno distinto por persona).
-4. **Permisos**: si vas a usar SQLite en vez de MySQL, la carpeta `data/`
-   necesita permisos de escritura (755 o 775) para que PHP pueda crear el
-   archivo de la base ahí adentro.
+4. **Permisos**: la carpeta `uploads/` necesita permisos de escritura (755 o
+   775) para que se puedan guardar las fotos de comida. Si vas a usar SQLite
+   en vez de MySQL, la carpeta `data/` necesita lo mismo.
 5. Listo. Compartile al atleta el link:
    `https://tudominio.com/index.php?t=SU_TOKEN`
    y a los entrenadores/familia:
@@ -75,7 +81,7 @@ Google Doc compartido "cualquiera con el link"). Por eso:
 | Actividad | Campos |
 |---|---|
 | Peso | Kilos |
-| Comida (Desayuno / Almuerzo / Merienda / Cena / Comida extra) | Se elige cuál desde un desplegable, después Sí/No + nota opcional |
+| Comida (Desayuno / Almuerzo / Merienda / Cena / Comida extra) | Se elige cuál desde un desplegable, después Sí/No + foto opcional (abre la cámara del celular) + nota opcional |
 | Gimnasio | Duración, calorías (reloj), sensación (fácil/medio/difícil/muy difícil), notas |
 | Entrenamiento en agua | Duración, viento, cantidad de viradas/trasluchadas, sensación, link al archivo GPS (Garmin Connect, etc.), notas |
 | Sueño | Horas, calidad |

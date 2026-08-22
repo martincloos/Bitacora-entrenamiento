@@ -1,0 +1,3 @@
+# Permite servir las fotos (las URLs son nombres random, no adivinables)
+# pero evita que se pueda listar el contenido de la carpeta.
+Options -Indexes

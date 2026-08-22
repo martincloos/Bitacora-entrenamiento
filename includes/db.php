@@ -63,6 +63,7 @@ function bitacora_migrate(PDO $pdo): void
                 tacks_gybes INTEGER NULL,
                 feeling TEXT NULL,
                 link_url TEXT NULL,
+                photo_path TEXT NULL,
                 notes TEXT NULL,
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             )
@@ -84,10 +85,20 @@ function bitacora_migrate(PDO $pdo): void
                 tacks_gybes INT NULL,
                 feeling VARCHAR(20) NULL,
                 link_url VARCHAR(500) NULL,
+                photo_path VARCHAR(255) NULL,
                 notes TEXT NULL,
                 created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 INDEX idx_log_date (log_date)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
         ');
+    }
+
+    // Agrega columnas nuevas a instalaciones que ya tenían la tabla creada
+    // (ej: photo_path se sumó después). Si la columna ya existe, se ignora el error.
+    $columnType = bitacora_is_sqlite($pdo) ? 'TEXT NULL' : 'VARCHAR(255) NULL';
+    try {
+        $pdo->exec("ALTER TABLE entries ADD COLUMN photo_path $columnType");
+    } catch (PDOException $e) {
+        // la columna ya existe, no hay nada que hacer
     }
 }

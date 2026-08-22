@@ -73,7 +73,7 @@ $subtitle = 'Cargá lo que hiciste hoy. Tarda menos de un minuto por actividad.'
         <details class="type-card">
             <summary><span class="icon"><?= bitacora_icon('utensils') ?></span>Comida</summary>
             <div class="form-body">
-                <form method="post" action="save.php">
+                <form method="post" action="save.php" enctype="multipart/form-data">
                     <input type="hidden" name="t" value="<?= h($token) ?>">
                     <input type="hidden" name="date" value="<?= h($date) ?>">
                     <div class="form-row">
@@ -90,6 +90,15 @@ $subtitle = 'Cargá lo que hiciste hoy. Tarda menos de un minuto por actividad.'
                         <div class="yesno-buttons">
                             <button class="yes" type="submit" name="meal_yesno" value="1"><?= bitacora_icon('check') ?> Sí</button>
                             <button class="no" type="submit" name="meal_yesno" value="0"><?= bitacora_icon('x') ?> No</button>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <label>Foto de la comida (opcional)</label>
+                        <label class="btn secondary photo-pick" for="photo-input"><?= bitacora_icon('camera') ?> Sacar foto</label>
+                        <input type="file" id="photo-input" name="photo" accept="image/*" capture="environment" class="visually-hidden" onchange="bitacoraPreviewPhoto(this)">
+                        <div class="photo-preview">
+                            <img alt="Vista previa de la foto">
+                            <button type="button" class="btn small secondary" onclick="bitacoraClearPhoto(this)">Sacar otra</button>
                         </div>
                     </div>
                     <div class="form-row">
@@ -252,6 +261,9 @@ $subtitle = 'Cargá lo que hiciste hoy. Tarda menos de un minuto por actividad.'
                         <?php if ($e['link_url']): ?>
                             <br><a class="file-link" href="<?= h($e['link_url']) ?>" target="_blank" rel="noopener"><?= bitacora_icon('link') ?> Ver archivo GPS</a>
                         <?php endif; ?>
+                        <?php if (!empty($e['photo_path'])): ?>
+                            <br><a href="<?= h($e['photo_path']) ?>" target="_blank" rel="noopener"><img class="meal-thumb" src="<?= h($e['photo_path']) ?>" alt="Foto de la comida"></a>
+                        <?php endif; ?>
                     </span>
                     <a class="btn small danger" href="<?= h(bitacora_url('delete.php', ['t' => $token, 'id' => $e['id'], 'date' => $date])) ?>" onclick="return confirm('¿Borrar este registro?')" aria-label="Borrar"><?= bitacora_icon('trash', 'icon-svg icon-btn') ?></a>
                 </li>
@@ -264,5 +276,29 @@ $subtitle = 'Cargá lo que hiciste hoy. Tarda menos de un minuto por actividad.'
         <a class="btn secondary" href="<?= h(bitacora_url('week.php', ['t' => $token])) ?>">Ver semana</a>
     </div>
 </main>
+<script>
+function bitacoraPreviewPhoto(input) {
+    var row = input.closest('.form-row');
+    var wrap = row.querySelector('.photo-preview');
+    var img = wrap.querySelector('img');
+    var pickBtn = row.querySelector('.photo-pick');
+    if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function (e) { img.src = e.target.result; };
+        reader.readAsDataURL(input.files[0]);
+        wrap.classList.add('active');
+        pickBtn.style.display = 'none';
+    }
+}
+function bitacoraClearPhoto(btn) {
+    var row = btn.closest('.form-row');
+    var input = row.querySelector('input[type=file]');
+    var wrap = row.querySelector('.photo-preview');
+    var pickBtn = row.querySelector('.photo-pick');
+    input.value = '';
+    wrap.classList.remove('active');
+    pickBtn.style.display = '';
+}
+</script>
 </body>
 </html>

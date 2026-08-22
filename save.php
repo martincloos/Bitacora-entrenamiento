@@ -56,6 +56,7 @@ $fields = [
     'tacks_gybes' => null,
     'feeling' => null,
     'link_url' => null,
+    'photo_path' => null,
     'notes' => str_or_null($_POST['notes'] ?? null),
 ];
 
@@ -66,6 +67,14 @@ switch ($type) {
     case 'dinner':
     case 'extra':
         $fields['meal_yesno'] = isset($_POST['meal_yesno']) ? (int) $_POST['meal_yesno'] : null;
+        if (isset($_FILES['photo'])) {
+            $photo = bitacora_store_photo($_FILES['photo']);
+            if ($photo['error'] !== null) {
+                http_response_code(400);
+                exit($photo['error']);
+            }
+            $fields['photo_path'] = $photo['path'];
+        }
         break;
     case 'weight':
         $fields['weight_kg'] = num($_POST['weight_kg'] ?? null);
@@ -103,9 +112,9 @@ switch ($type) {
 $pdo = bitacora_db();
 $stmt = $pdo->prepare('
     INSERT INTO entries
-        (log_date, type, meal_yesno, duration_min, calories, rpe, weight_kg, sleep_hours, sleep_quality, wind, tacks_gybes, feeling, link_url, notes)
+        (log_date, type, meal_yesno, duration_min, calories, rpe, weight_kg, sleep_hours, sleep_quality, wind, tacks_gybes, feeling, link_url, photo_path, notes)
     VALUES
-        (:log_date, :type, :meal_yesno, :duration_min, :calories, :rpe, :weight_kg, :sleep_hours, :sleep_quality, :wind, :tacks_gybes, :feeling, :link_url, :notes)
+        (:log_date, :type, :meal_yesno, :duration_min, :calories, :rpe, :weight_kg, :sleep_hours, :sleep_quality, :wind, :tacks_gybes, :feeling, :link_url, :photo_path, :notes)
 ');
 $stmt->execute([
     'log_date' => $date,
@@ -121,6 +130,7 @@ $stmt->execute([
     'tacks_gybes' => $fields['tacks_gybes'],
     'feeling' => $fields['feeling'],
     'link_url' => $fields['link_url'],
+    'photo_path' => $fields['photo_path'],
     'notes' => $fields['notes'],
 ]);
 

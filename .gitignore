@@ -1,4 +1,8 @@
 config.php
 data/*.sqlite
 data/*.sqlite-journal
+uploads/*.jpg
+uploads/*.jpeg
+uploads/*.png
+uploads/*.webp
 .DS_Store

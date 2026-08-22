@@ -94,6 +94,91 @@ function bitacora_initials(string $name): string
 }
 
 /**
+ * Procesa y guarda la foto de una comida subida por el atleta.
+ * Valida que sea una imagen real, corrige la rotación y la comprime.
+ * Devuelve ['path' => ruta relativa o null, 'error' => mensaje o null].
+ */
+function bitacora_store_photo(array $file): array
+{
+    if (!isset($file['error']) || $file['error'] === UPLOAD_ERR_NO_FILE) {
+        return ['path' => null, 'error' => null];
+    }
+    if ($file['error'] !== UPLOAD_ERR_OK) {
+        return ['path' => null, 'error' => 'No se pudo subir la foto. Probá sacarla de nuevo.'];
+    }
+    if (!is_uploaded_file($file['tmp_name'])) {
+        return ['path' => null, 'error' => 'No se pudo subir la foto. Probá sacarla de nuevo.'];
+    }
+    if ($file['size'] > 12 * 1024 * 1024) {
+        return ['path' => null, 'error' => 'La foto pesa demasiado (máx. 12MB). Probá sacarla de nuevo.'];
+    }
+
+    $info = @getimagesize($file['tmp_name']);
+    if ($info === false) {
+        return ['path' => null, 'error' => 'El archivo no parece ser una foto válida. Probá de nuevo.'];
+    }
+    [$width, $height, $imageType] = $info;
+
+    switch ($imageType) {
+        case IMAGETYPE_JPEG:
+            $src = @imagecreatefromjpeg($file['tmp_name']);
+            break;
+        case IMAGETYPE_PNG:
+            $src = @imagecreatefrompng($file['tmp_name']);
+            break;
+        case IMAGETYPE_WEBP:
+            $src = function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($file['tmp_name']) : false;
+            break;
+        default:
+            $src = false;
+    }
+    if (!$src) {
+        return ['path' => null, 'error' => 'No se pudo procesar la foto. Probá sacarla de nuevo.'];
+    }
+
+    // Las fotos de celular suelen venir "acostadas": corregimos con el dato EXIF.
+    if ($imageType === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
+        $exif = @exif_read_data($file['tmp_name']);
+        $orientation = $exif['Orientation'] ?? 1;
+        if ($orientation === 3) {
+            $src = imagerotate($src, 180, 0);
+        } elseif ($orientation === 6) {
+            $src = imagerotate($src, -90, 0);
+        } elseif ($orientation === 8) {
+            $src = imagerotate($src, 90, 0);
+        }
+        $width = imagesx($src);
+        $height = imagesy($src);
+    }
+
+    // Redimensionamos si es muy grande, para no llenar el disco del hosting.
+    $maxSide = 1600;
+    if ($width > $maxSide || $height > $maxSide) {
+        $ratio = min($maxSide / $width, $maxSide / $height);
+        $newW = max(1, (int) round($width * $ratio));
+        $newH = max(1, (int) round($height * $ratio));
+        $resized = imagecreatetruecolor($newW, $newH);
+        imagecopyresampled($resized, $src, 0, 0, 0, 0, $newW, $newH, $width, $height);
+        imagedestroy($src);
+        $src = $resized;
+    }
+
+    $dir = __DIR__ . '/../uploads';
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0775, true);
+    }
+    $filename = bin2hex(random_bytes(8)) . '.jpg';
+    $ok = imagejpeg($src, $dir . '/' . $filename, 82);
+    imagedestroy($src);
+
+    if (!$ok) {
+        return ['path' => null, 'error' => 'No se pudo guardar la foto en el servidor.'];
+    }
+
+    return ['path' => 'uploads/' . $filename, 'error' => null];
+}
+
+/**
  * Íconos SVG monolínea (sin dependencias externas) para reemplazar los emojis.
  * Devuelve markup ya listo para imprimir (heredan el color de texto vía currentColor).
  */

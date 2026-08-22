@@ -178,6 +178,9 @@ $subtitle = bitacora_day_label($weekStart) . ' — ' . bitacora_day_label($weekE
                         <?php if ($e['link_url']): ?>
                             <br><a class="file-link" href="<?= h($e['link_url']) ?>" target="_blank" rel="noopener"><?= bitacora_icon('link') ?> Ver archivo GPS</a>
                         <?php endif; ?>
+                        <?php if (!empty($e['photo_path'])): ?>
+                            <br><a href="<?= h($e['photo_path']) ?>" target="_blank" rel="noopener"><img class="meal-thumb" src="<?= h($e['photo_path']) ?>" alt="Foto de la comida"></a>
+                        <?php endif; ?>
                     </span>
                 </li>
                 <?php endforeach; ?>
