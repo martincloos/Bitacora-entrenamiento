@@ -104,6 +104,18 @@ function bitacora_url(string $file, array $params = []): string
     return $file . ($query ? '?' . $query : '');
 }
 
+/**
+ * URL de un archivo estático (CSS, imagen) con la fecha de modificación como
+ * parámetro, para que el navegador pida la versión nueva apenas se actualiza
+ * el archivo en el servidor, sin quedarse con una copia vieja en caché.
+ */
+function bitacora_asset_url(string $relativePath): string
+{
+    $fullPath = __DIR__ . '/../' . $relativePath;
+    $version = file_exists($fullPath) ? filemtime($fullPath) : time();
+    return $relativePath . '?v=' . $version;
+}
+
 /** Arma los "bits" de texto (duración, kcal, sensación, etc.) para mostrar un registro en las listas. */
 function bitacora_entry_bits(array $e): array
 {

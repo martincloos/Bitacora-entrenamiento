@@ -113,7 +113,7 @@ $subtitle = bitacora_day_label($weekStart) . ' — ' . bitacora_day_label($weekE
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Semana — <?= h($config['athlete_name']) ?></title>
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="<?= h(bitacora_asset_url('assets/style.css')) ?>">
 </head>
 <body>
 <?php include __DIR__ . '/templates/header.php'; ?>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Acceso no autorizado</title>
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="<?= h(bitacora_asset_url('assets/style.css')) ?>">
 </head>
 <body>
 <header class="top"><h1>Bitácora de entrenamiento</h1></header>

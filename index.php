@@ -32,7 +32,7 @@ $subtitle = 'Cargá lo que hiciste hoy. Tarda menos de un minuto por actividad.'
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bitácora — <?= h($config['athlete_name']) ?></title>
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="<?= h(bitacora_asset_url('assets/style.css')) ?>">
 </head>
 <body>
 <?php include __DIR__ . '/templates/header.php'; ?>
