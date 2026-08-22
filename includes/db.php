@@ -64,6 +64,10 @@ function bitacora_migrate(PDO $pdo): void
                 feeling TEXT NULL,
                 link_url TEXT NULL,
                 photo_path TEXT NULL,
+                meters INTEGER NULL,
+                activity_name TEXT NULL,
+                fatigue INTEGER NULL,
+                supplements TEXT NULL,
                 notes TEXT NULL,
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             )
@@ -86,6 +90,10 @@ function bitacora_migrate(PDO $pdo): void
                 feeling VARCHAR(20) NULL,
                 link_url VARCHAR(500) NULL,
                 photo_path VARCHAR(255) NULL,
+                meters INT NULL,
+                activity_name VARCHAR(100) NULL,
+                fatigue TINYINT NULL,
+                supplements VARCHAR(255) NULL,
                 notes TEXT NULL,
                 created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 INDEX idx_log_date (log_date)
@@ -93,12 +101,21 @@ function bitacora_migrate(PDO $pdo): void
         ');
     }
 
-    // Agrega columnas nuevas a instalaciones que ya tenían la tabla creada
-    // (ej: photo_path se sumó después). Si la columna ya existe, se ignora el error.
-    $columnType = bitacora_is_sqlite($pdo) ? 'TEXT NULL' : 'VARCHAR(255) NULL';
-    try {
-        $pdo->exec("ALTER TABLE entries ADD COLUMN photo_path $columnType");
-    } catch (PDOException $e) {
-        // la columna ya existe, no hay nada que hacer
+    // Agrega columnas nuevas a instalaciones que ya tenían la tabla creada.
+    // Si una columna ya existe, se ignora el error y sigue con las demás.
+    $isSqlite = bitacora_is_sqlite($pdo);
+    $newColumns = [
+        'photo_path' => $isSqlite ? 'TEXT NULL' : 'VARCHAR(255) NULL',
+        'meters' => $isSqlite ? 'INTEGER NULL' : 'INT NULL',
+        'activity_name' => $isSqlite ? 'TEXT NULL' : 'VARCHAR(100) NULL',
+        'fatigue' => $isSqlite ? 'INTEGER NULL' : 'TINYINT NULL',
+        'supplements' => $isSqlite ? 'TEXT NULL' : 'VARCHAR(255) NULL',
+    ];
+    foreach ($newColumns as $column => $definition) {
+        try {
+            $pdo->exec("ALTER TABLE entries ADD COLUMN $column $definition");
+        } catch (PDOException $e) {
+            // la columna ya existe, no hay nada que hacer
+        }
     }
 }

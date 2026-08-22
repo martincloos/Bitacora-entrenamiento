@@ -16,6 +16,11 @@ function bitacora_entry_types(): array
         'gym' => ['icon' => 'dumbbell', 'label' => 'Gimnasio'],
         'water' => ['icon' => 'sailboat', 'label' => 'Entrenamiento en agua'],
         'sleep' => ['icon' => 'moon', 'label' => 'Sueño'],
+        'swim' => ['icon' => 'waves', 'label' => 'Natación'],
+        'stretch' => ['icon' => 'stretch', 'label' => 'Elongación'],
+        'yoga' => ['icon' => 'yoga', 'label' => 'Yoga'],
+        'other_activity' => ['icon' => 'plus-circle', 'label' => 'Otra actividad'],
+        'fatigue' => ['icon' => 'battery', 'label' => 'Cansancio'],
         'note' => ['icon' => 'note', 'label' => 'Nota libre'],
     ];
 }
@@ -35,6 +40,27 @@ function bitacora_meal_types(): array
 function bitacora_is_meal_type(string $type): bool
 {
     return array_key_exists($type, bitacora_meal_types());
+}
+
+/** Los tipos que se cargan juntos bajo la tarjeta única "Actividad extra". */
+function bitacora_extra_activity_types(): array
+{
+    return [
+        'swim' => 'Nadar',
+        'stretch' => 'Elongar',
+        'yoga' => 'Yoga',
+        'other_activity' => 'Otra',
+    ];
+}
+
+/**
+ * Tipos de los que solo tiene sentido cargar uno por día (si se vuelve a
+ * guardar el mismo tipo el mismo día, se corrige el registro existente
+ * en vez de crear uno duplicado).
+ */
+function bitacora_one_per_day_types(): array
+{
+    return ['weight', 'breakfast', 'lunch', 'snack', 'dinner', 'gym', 'water', 'sleep', 'fatigue'];
 }
 
 function bitacora_today(): string
@@ -76,6 +102,38 @@ function bitacora_url(string $file, array $params = []): string
 {
     $query = http_build_query($params);
     return $file . ($query ? '?' . $query : '');
+}
+
+/** Arma los "bits" de texto (duración, kcal, sensación, etc.) para mostrar un registro en las listas. */
+function bitacora_entry_bits(array $e): array
+{
+    $bits = [];
+    $didIt = $e['meal_yesno'] === null ? null : (int) $e['meal_yesno'];
+
+    if ($e['type'] === 'weight') $bits[] = $e['weight_kg'] . ' kg';
+    if (bitacora_is_meal_type($e['type'])) $bits[] = $didIt ? 'Sí' : 'No';
+    if (in_array($e['type'], ['gym', 'water'], true) && $didIt === 0) $bits[] = 'No entrenó';
+    if ($e['duration_min']) $bits[] = $e['duration_min'] . ' min';
+    if ($e['calories']) $bits[] = $e['calories'] . ' kcal';
+    if ($e['meters']) $bits[] = $e['meters'] . ' m';
+    if ($e['activity_name']) $bits[] = $e['activity_name'];
+    if ($e['rpe']) $bits[] = $e['rpe'];
+    if ($e['wind']) $bits[] = 'Viento ' . $e['wind'];
+    if ($e['tacks_gybes']) $bits[] = $e['tacks_gybes'] . ' viradas';
+    if ($e['feeling']) $bits[] = $e['feeling'];
+    if ($e['sleep_hours']) $bits[] = $e['sleep_hours'] . ' hs';
+    if ($e['sleep_quality']) $bits[] = $e['sleep_quality'];
+    if (!empty($e['fatigue'])) $bits[] = 'Nivel ' . $e['fatigue'] . '/10';
+    if (!empty($e['supplements'])) $bits[] = 'Suplementos: ' . $e['supplements'];
+    if ($e['notes']) $bits[] = $e['notes'];
+
+    return $bits;
+}
+
+/** Hora (HH:MM) en la que se cargó un registro, para el informe de horarios. */
+function bitacora_entry_time(array $e): string
+{
+    return substr((string) $e['created_at'], 11, 5);
 }
 
 /** Iniciales para el avatar de respaldo cuando no hay foto de perfil configurada. */
@@ -200,6 +258,11 @@ function bitacora_icon(string $name, string $class = 'icon-svg'): string
         'chevron-right' => '<path d="M10 6l6 6-6 6"/>',
         'trash' => '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6.5 7l1 13h9l1-13"/>',
         'camera' => '<path d="M4 8h3.2l1.8-2h6l1.8 2H20v11H4z"/><circle cx="12" cy="13.5" r="3.3"/>',
+        'waves' => '<path d="M2.5 9c1.4-1.6 2.9-1.6 4.3 0s2.9 1.6 4.3 0 2.9-1.6 4.3 0 2.9 1.6 4.3 0"/><path d="M2.5 15c1.4-1.6 2.9-1.6 4.3 0s2.9 1.6 4.3 0 2.9-1.6 4.3 0 2.9 1.6 4.3 0"/>',
+        'stretch' => '<path d="M12 2.5v19"/><path d="M6.5 7l5.5-4.5L17.5 7"/><path d="M6.5 17l5.5 4.5L17.5 17"/>',
+        'yoga' => '<circle cx="12" cy="5.5" r="2.2"/><path d="M6 19.5c1-4.8 3.2-7.5 6-7.5s5 2.7 6 7.5"/><path d="M8.3 14.7L4.5 18.5M15.7 14.7l3.8 3.8"/>',
+        'plus-circle' => '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+        'battery' => '<rect x="2.5" y="8" width="15.5" height="8" rx="2"/><path d="M20.5 10.5v3"/>',
     ];
     $inner = $paths[$name] ?? '';
     return '<svg class="' . htmlspecialchars($class, ENT_QUOTES, 'UTF-8') . '" viewBox="0 0 24 24" '

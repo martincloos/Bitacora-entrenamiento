@@ -22,6 +22,7 @@ $entries = $stmt->fetchAll();
 
 $types = bitacora_entry_types();
 $mealTypes = bitacora_meal_types();
+$extraActivityTypes = bitacora_extra_activity_types();
 $saved = isset($_GET['saved']);
 $subtitle = 'Cargá lo que hiciste hoy. Tarda menos de un minuto por actividad.';
 ?>
@@ -102,6 +103,10 @@ $subtitle = 'Cargá lo que hiciste hoy. Tarda menos de un minuto por actividad.'
                         </div>
                     </div>
                     <div class="form-row">
+                        <label>Suplementos (opcional)</label>
+                        <input type="text" name="supplements" placeholder="Ej: creatina, multivitamínico">
+                    </div>
+                    <div class="form-row">
                         <label>Nota (opcional)</label>
                         <input type="text" name="notes" placeholder="Ej: huevos y avena">
                     </div>
@@ -117,28 +122,44 @@ $subtitle = 'Cargá lo que hiciste hoy. Tarda menos de un minuto por actividad.'
                     <input type="hidden" name="t" value="<?= h($token) ?>">
                     <input type="hidden" name="date" value="<?= h($date) ?>">
                     <input type="hidden" name="type" value="gym">
+                    <input type="hidden" name="did_it" value="1">
                     <div class="form-row">
-                        <label>Duración (minutos)</label>
-                        <input type="text" inputmode="numeric" name="duration_min" placeholder="Ej: 90">
+                        <label>¿Entrenaste hoy?</label>
+                        <div class="toggle-buttons">
+                            <button type="button" class="yes toggle-active" onclick="bitacoraSetDidIt(this,1)"><?= bitacora_icon('check') ?> Sí</button>
+                            <button type="button" class="no" onclick="bitacoraSetDidIt(this,0)"><?= bitacora_icon('x') ?> No</button>
+                        </div>
                     </div>
-                    <div class="form-row">
-                        <label>Calorías (del reloj)</label>
-                        <input type="text" inputmode="numeric" name="calories" placeholder="Ej: 600">
+                    <div class="did-it-yes-fields">
+                        <div class="form-row">
+                            <label>Duración (minutos)</label>
+                            <input type="text" inputmode="numeric" name="duration_min" placeholder="Ej: 90">
+                        </div>
+                        <div class="form-row">
+                            <label>Calorías (del reloj)</label>
+                            <input type="text" inputmode="numeric" name="calories" placeholder="Ej: 600">
+                        </div>
+                        <div class="form-row">
+                            <label>¿Cómo se sintió?</label>
+                            <select name="rpe">
+                                <option value="Fácil">Fácil</option>
+                                <option value="Medio" selected>Medio</option>
+                                <option value="Difícil">Difícil</option>
+                                <option value="Muy difícil">Muy difícil</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <label>Notas</label>
+                            <textarea name="notes" rows="2" placeholder="Ej: peso muerto 130kg, sentadilla 100kg"></textarea>
+                        </div>
                     </div>
-                    <div class="form-row">
-                        <label>¿Cómo se sintió?</label>
-                        <select name="rpe">
-                            <option value="Fácil">Fácil</option>
-                            <option value="Medio" selected>Medio</option>
-                            <option value="Difícil">Difícil</option>
-                            <option value="Muy difícil">Muy difícil</option>
-                        </select>
+                    <div class="did-it-no-fields" style="display:none;">
+                        <div class="form-row">
+                            <label>¿Por qué no entrenaste?</label>
+                            <input type="text" name="skip_reason" placeholder="Ej: descanso, lesión, lluvia">
+                        </div>
                     </div>
-                    <div class="form-row">
-                        <label>Notas</label>
-                        <textarea name="notes" rows="2" placeholder="Ej: peso muerto 130kg, sentadilla 100kg"></textarea>
-                    </div>
-                    <button class="btn" type="submit">Guardar gimnasio</button>
+                    <button class="btn" type="submit">Guardar</button>
                 </form>
             </div>
         </details>
@@ -151,40 +172,56 @@ $subtitle = 'Cargá lo que hiciste hoy. Tarda menos de un minuto por actividad.'
                     <input type="hidden" name="t" value="<?= h($token) ?>">
                     <input type="hidden" name="date" value="<?= h($date) ?>">
                     <input type="hidden" name="type" value="water">
+                    <input type="hidden" name="did_it" value="1">
                     <div class="form-row">
-                        <label>Duración (minutos)</label>
-                        <input type="text" inputmode="numeric" name="duration_min" placeholder="Ej: 180">
+                        <label>¿Navegaste hoy?</label>
+                        <div class="toggle-buttons">
+                            <button type="button" class="yes toggle-active" onclick="bitacoraSetDidIt(this,1)"><?= bitacora_icon('check') ?> Sí</button>
+                            <button type="button" class="no" onclick="bitacoraSetDidIt(this,0)"><?= bitacora_icon('x') ?> No</button>
+                        </div>
                     </div>
-                    <div class="form-row">
-                        <label>Viento</label>
-                        <select name="wind">
-                            <option value="Poco">Poco</option>
-                            <option value="Medio" selected>Medio</option>
-                            <option value="Fuerte">Fuerte</option>
-                        </select>
+                    <div class="did-it-yes-fields">
+                        <div class="form-row">
+                            <label>Duración (minutos)</label>
+                            <input type="text" inputmode="numeric" name="duration_min" placeholder="Ej: 180">
+                        </div>
+                        <div class="form-row">
+                            <label>Viento</label>
+                            <select name="wind">
+                                <option value="Poco">Poco</option>
+                                <option value="Medio" selected>Medio</option>
+                                <option value="Fuerte">Fuerte</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <label>Cantidad de viradas/trasluchadas</label>
+                            <input type="text" inputmode="numeric" name="tacks_gybes" placeholder="Ej: 70">
+                        </div>
+                        <div class="form-row">
+                            <label>¿Cómo te sentiste?</label>
+                            <select name="feeling">
+                                <option value="Muy bien">Muy bien</option>
+                                <option value="Bien" selected>Bien</option>
+                                <option value="Regular">Regular</option>
+                                <option value="Mal">Mal</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <label>Link del archivo GPS (Garmin Connect, etc.)</label>
+                            <input type="url" name="link_url" placeholder="https://connect.garmin.com/...">
+                        </div>
+                        <div class="form-row">
+                            <label>Notas</label>
+                            <textarea name="notes" rows="2" placeholder="Ej: buena velocidad en popa, practiqué salidas"></textarea>
+                        </div>
                     </div>
-                    <div class="form-row">
-                        <label>Cantidad de viradas/trasluchadas</label>
-                        <input type="text" inputmode="numeric" name="tacks_gybes" placeholder="Ej: 70">
+                    <div class="did-it-no-fields" style="display:none;">
+                        <div class="form-row">
+                            <label>¿Por qué no navegaste?</label>
+                            <input type="text" name="skip_reason" placeholder="Ej: sin viento, lluvia, descanso">
+                        </div>
                     </div>
-                    <div class="form-row">
-                        <label>¿Cómo te sentiste?</label>
-                        <select name="feeling">
-                            <option value="Muy bien">Muy bien</option>
-                            <option value="Bien" selected>Bien</option>
-                            <option value="Regular">Regular</option>
-                            <option value="Mal">Mal</option>
-                        </select>
-                    </div>
-                    <div class="form-row">
-                        <label>Link del archivo GPS (Garmin Connect, etc.)</label>
-                        <input type="url" name="link_url" placeholder="https://connect.garmin.com/...">
-                    </div>
-                    <div class="form-row">
-                        <label>Notas</label>
-                        <textarea name="notes" rows="2" placeholder="Ej: buena velocidad en popa, practiqué salidas"></textarea>
-                    </div>
-                    <button class="btn" type="submit">Guardar entrenamiento en agua</button>
+                    <button class="btn" type="submit">Guardar</button>
                 </form>
             </div>
         </details>
@@ -210,6 +247,72 @@ $subtitle = 'Cargá lo que hiciste hoy. Tarda menos de un minuto por actividad.'
                         </select>
                     </div>
                     <button class="btn" type="submit">Guardar sueño</button>
+                </form>
+            </div>
+        </details>
+
+        <!-- Actividad extra (Nadar / Elongar / Yoga / Otra) -->
+        <details class="type-card">
+            <summary><span class="icon"><?= bitacora_icon('plus-circle') ?></span>Actividad extra</summary>
+            <div class="form-body">
+                <form method="post" action="save.php">
+                    <input type="hidden" name="t" value="<?= h($token) ?>">
+                    <input type="hidden" name="date" value="<?= h($date) ?>">
+                    <div class="form-row">
+                        <label>¿Qué actividad?</label>
+                        <select name="type" required onchange="bitacoraToggleExtraFields(this)">
+                            <option value="">Elegí una...</option>
+                            <?php foreach ($extraActivityTypes as $aKey => $aLabel): ?>
+                                <option value="<?= h($aKey) ?>"><?= h($aLabel) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="form-row extra-field" data-for="stretch yoga other_activity" style="display:none;">
+                        <label>Tiempo (minutos)</label>
+                        <input type="text" inputmode="numeric" name="duration_min" placeholder="Ej: 20">
+                    </div>
+                    <div class="form-row extra-field" data-for="swim" style="display:none;">
+                        <label>Calorías (del reloj)</label>
+                        <input type="text" inputmode="numeric" name="calories" placeholder="Ej: 300">
+                    </div>
+                    <div class="form-row extra-field" data-for="swim" style="display:none;">
+                        <label>Metros</label>
+                        <input type="text" inputmode="numeric" name="meters" placeholder="Ej: 1500">
+                    </div>
+                    <div class="form-row extra-field" data-for="other_activity" style="display:none;">
+                        <label>Nombre de la actividad</label>
+                        <input type="text" name="activity_name" placeholder="Ej: pilates, boxeo">
+                    </div>
+                    <div class="form-row extra-field" data-for="swim other_activity" style="display:none;">
+                        <label>Link de la actividad (opcional)</label>
+                        <input type="url" name="link_url" placeholder="https://connect.garmin.com/...">
+                    </div>
+                    <div class="form-row">
+                        <label>Notas</label>
+                        <textarea name="notes" rows="2" placeholder="Opcional"></textarea>
+                    </div>
+                    <button class="btn" type="submit">Guardar actividad</button>
+                </form>
+            </div>
+        </details>
+
+        <!-- Cansancio (fin del día) -->
+        <details class="type-card">
+            <summary><span class="icon"><?= bitacora_icon('battery') ?></span>Cansancio</summary>
+            <div class="form-body">
+                <form method="post" action="save.php">
+                    <input type="hidden" name="t" value="<?= h($token) ?>">
+                    <input type="hidden" name="date" value="<?= h($date) ?>">
+                    <input type="hidden" name="type" value="fatigue">
+                    <div class="form-row">
+                        <label>Nivel de cansancio general del día: <strong id="fatigue-value">5</strong>/10</label>
+                        <input type="range" name="fatigue" min="1" max="10" value="5" oninput="document.getElementById('fatigue-value').textContent = this.value">
+                        <div class="range-labels">
+                            <span>1 · Poco cansado</span>
+                            <span>10 · Exhausto</span>
+                        </div>
+                    </div>
+                    <button class="btn" type="submit">Guardar cansancio</button>
                 </form>
             </div>
         </details>
@@ -240,23 +343,13 @@ $subtitle = 'Cargá lo que hiciste hoy. Tarda menos de un minuto por actividad.'
             <ul class="entry-list">
                 <?php foreach ($entries as $e):
                     $meta = $types[$e['type']] ?? ['icon' => 'note', 'label' => $e['type']];
-                    $bits = [];
-                    if ($e['type'] === 'weight') $bits[] = $e['weight_kg'] . ' kg';
-                    if (bitacora_is_meal_type($e['type'])) $bits[] = $e['meal_yesno'] ? 'Sí' : 'No';
-                    if ($e['duration_min']) $bits[] = $e['duration_min'] . ' min';
-                    if ($e['calories']) $bits[] = $e['calories'] . ' kcal';
-                    if ($e['rpe']) $bits[] = $e['rpe'];
-                    if ($e['wind']) $bits[] = 'Viento ' . $e['wind'];
-                    if ($e['tacks_gybes']) $bits[] = $e['tacks_gybes'] . ' viradas';
-                    if ($e['feeling']) $bits[] = $e['feeling'];
-                    if ($e['sleep_hours']) $bits[] = $e['sleep_hours'] . ' hs';
-                    if ($e['sleep_quality']) $bits[] = $e['sleep_quality'];
-                    if ($e['notes']) $bits[] = $e['notes'];
+                    $bits = bitacora_entry_bits($e);
                 ?>
                 <li>
                     <span class="icon"><?= bitacora_icon($meta['icon']) ?></span>
                     <span class="details">
                         <strong><?= h($meta['label']) ?></strong>
+                        <span class="entry-time"><?= h(bitacora_entry_time($e)) ?></span>
                         <span class="meta"><?= h(implode(' · ', $bits)) ?></span>
                         <?php if ($e['link_url']): ?>
                             <br><a class="file-link" href="<?= h($e['link_url']) ?>" target="_blank" rel="noopener"><?= bitacora_icon('link') ?> Ver archivo GPS</a>
@@ -298,6 +391,23 @@ function bitacoraClearPhoto(btn) {
     input.value = '';
     wrap.classList.remove('active');
     pickBtn.style.display = '';
+}
+function bitacoraSetDidIt(btn, val) {
+    var form = btn.closest('form');
+    form.querySelector('input[name=did_it]').value = val;
+    var group = btn.closest('.toggle-buttons');
+    group.querySelectorAll('button').forEach(function (b) { b.classList.remove('toggle-active'); });
+    btn.classList.add('toggle-active');
+    form.querySelector('.did-it-yes-fields').style.display = val == 1 ? '' : 'none';
+    form.querySelector('.did-it-no-fields').style.display = val == 0 ? '' : 'none';
+}
+function bitacoraToggleExtraFields(select) {
+    var form = select.closest('form');
+    var val = select.value;
+    form.querySelectorAll('.extra-field').forEach(function (row) {
+        var types = (row.dataset.for || '').split(' ');
+        row.style.display = types.indexOf(val) !== -1 ? '' : 'none';
+    });
 }
 </script>
 </body>

@@ -80,12 +80,17 @@ Google Doc compartido "cualquiera con el link"). Por eso:
 
 | Actividad | Campos |
 |---|---|
-| Peso | Kilos |
-| Comida (Desayuno / Almuerzo / Merienda / Cena / Comida extra) | Se elige cuál desde un desplegable, después Sí/No + foto opcional (abre la cámara del celular) + nota opcional |
-| Gimnasio | Duración, calorías (reloj), sensación (fácil/medio/difícil/muy difícil), notas |
-| Entrenamiento en agua | Duración, viento, cantidad de viradas/trasluchadas, sensación, link al archivo GPS (Garmin Connect, etc.), notas |
-| Sueño | Horas, calidad |
+| Peso | Kilos (una vez por día) |
+| Comida (Desayuno / Almuerzo / Merienda / Cena / Comida extra) | Se elige cuál desde un desplegable, después Sí/No + foto opcional (abre la cámara) + suplementos (creatina, vitaminas, etc.) + nota. Las principales son una vez por día, "Comida extra" se puede cargar varias veces |
+| Gimnasio | ¿Entrenaste hoy? Si es que no, pide el motivo. Si es que sí: duración, calorías, sensación, notas (una vez por día) |
+| Entrenamiento en agua | ¿Navegaste hoy? Si es que no, pide el motivo. Si es que sí: duración, viento, viradas/trasluchadas, sensación, link al archivo GPS, notas (una vez por día) |
+| Sueño | Horas, calidad (una vez por día) |
+| Actividad extra (Nadar / Elongar / Yoga / Otra) | Nadar: calorías, metros, link. Elongar y Yoga: tiempo. Otra: tiempo, link, nombre de la actividad. Se puede cargar más de una por día |
+| Cansancio | Nivel general del día del 1 (poco cansado) al 10 (exhausto), con control deslizable (una vez por día) |
 | Nota libre | Texto libre |
+
+Cada registro guarda también la hora exacta en la que se cargó (no solo el
+día), para poder ver a qué hora reporta el atleta cada cosa.
 
 ## Ideas para más adelante (no incluidas en esta primera versión)
 

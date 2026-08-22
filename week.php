@@ -26,22 +26,32 @@ foreach ($rows as $row) {
     $byDate[$row['log_date']][] = $row;
 }
 
-$gymCount = $gymMinutes = 0;
-$waterCount = $waterMinutes = 0;
+$gymCount = $gymMinutes = $gymSkipped = 0;
+$waterCount = $waterMinutes = $waterSkipped = 0;
 $mealsYes = $mealsTotal = 0;
 $sleepSum = $sleepCount = 0;
+$fatigueSum = $fatigueCount = 0;
 foreach ($rows as $row) {
+    $didIt = $row['meal_yesno'] === null ? null : (int) $row['meal_yesno'];
     if ($row['type'] === 'gym') {
-        $gymCount++;
-        $gymMinutes += (int) ($row['duration_min'] ?? 0);
+        if ($didIt === 0) {
+            $gymSkipped++;
+        } else {
+            $gymCount++;
+            $gymMinutes += (int) ($row['duration_min'] ?? 0);
+        }
     }
     if ($row['type'] === 'water') {
-        $waterCount++;
-        $waterMinutes += (int) ($row['duration_min'] ?? 0);
+        if ($didIt === 0) {
+            $waterSkipped++;
+        } else {
+            $waterCount++;
+            $waterMinutes += (int) ($row['duration_min'] ?? 0);
+        }
     }
     if (bitacora_is_meal_type($row['type'])) {
         $mealsTotal++;
-        if ((int) $row['meal_yesno'] === 1) {
+        if ($didIt === 1) {
             $mealsYes++;
         }
     }
@@ -49,9 +59,14 @@ foreach ($rows as $row) {
         $sleepSum += (float) $row['sleep_hours'];
         $sleepCount++;
     }
+    if ($row['type'] === 'fatigue' && $row['fatigue'] !== null) {
+        $fatigueSum += (int) $row['fatigue'];
+        $fatigueCount++;
+    }
 }
 $mealsPct = $mealsTotal > 0 ? round(($mealsYes / $mealsTotal) * 100) : null;
 $sleepAvg = $sleepCount > 0 ? round($sleepSum / $sleepCount, 1) : null;
+$fatigueAvg = $fatigueCount > 0 ? round($fatigueSum / $fatigueCount, 1) : null;
 
 // Historial de peso (para ver progreso, independiente de la semana elegida)
 $weightHistory = $pdo->query("SELECT log_date, weight_kg FROM entries WHERE type = 'weight' ORDER BY log_date ASC")->fetchAll();
@@ -140,6 +155,22 @@ $subtitle = bitacora_day_label($weekStart) . ' — ' . bitacora_day_label($weekE
                 <div class="value"><?= $sleepAvg !== null ? $sleepAvg : '—' ?></div>
                 <div class="label">Prom. horas sueño</div>
             </div>
+            <div class="stat">
+                <div class="value"><?= $fatigueAvg !== null ? $fatigueAvg . '/10' : '—' ?></div>
+                <div class="label">Prom. cansancio</div>
+            </div>
+            <?php if ($gymSkipped > 0): ?>
+            <div class="stat">
+                <div class="value"><?= $gymSkipped ?></div>
+                <div class="label">Días sin gimnasio</div>
+            </div>
+            <?php endif; ?>
+            <?php if ($waterSkipped > 0): ?>
+            <div class="stat">
+                <div class="value"><?= $waterSkipped ?></div>
+                <div class="label">Días sin navegar</div>
+            </div>
+            <?php endif; ?>
         </div>
     </div>
 
@@ -156,24 +187,14 @@ $subtitle = bitacora_day_label($weekStart) . ' — ' . bitacora_day_label($weekE
         <?php else: ?>
             <ul class="entry-list">
                 <?php foreach ($dayEntries as $e):
-                    $meta = $types[$e['type']] ?? ['icon' => '•', 'label' => $e['type']];
-                    $bits = [];
-                    if ($e['type'] === 'weight') $bits[] = $e['weight_kg'] . ' kg';
-                    if (bitacora_is_meal_type($e['type'])) $bits[] = $e['meal_yesno'] ? 'Sí' : 'No';
-                    if ($e['duration_min']) $bits[] = $e['duration_min'] . ' min';
-                    if ($e['calories']) $bits[] = $e['calories'] . ' kcal';
-                    if ($e['rpe']) $bits[] = $e['rpe'];
-                    if ($e['wind']) $bits[] = 'Viento ' . $e['wind'];
-                    if ($e['tacks_gybes']) $bits[] = $e['tacks_gybes'] . ' viradas';
-                    if ($e['feeling']) $bits[] = $e['feeling'];
-                    if ($e['sleep_hours']) $bits[] = $e['sleep_hours'] . ' hs';
-                    if ($e['sleep_quality']) $bits[] = $e['sleep_quality'];
-                    if ($e['notes']) $bits[] = $e['notes'];
+                    $meta = $types[$e['type']] ?? ['icon' => 'note', 'label' => $e['type']];
+                    $bits = bitacora_entry_bits($e);
                 ?>
                 <li>
                     <span class="icon"><?= bitacora_icon($meta['icon']) ?></span>
                     <span class="details">
                         <strong><?= h($meta['label']) ?></strong>
+                        <span class="entry-time"><?= h(bitacora_entry_time($e)) ?></span>
                         <span class="meta"><?= h(implode(' · ', $bits)) ?></span>
                         <?php if ($e['link_url']): ?>
                             <br><a class="file-link" href="<?= h($e['link_url']) ?>" target="_blank" rel="noopener"><?= bitacora_icon('link') ?> Ver archivo GPS</a>
