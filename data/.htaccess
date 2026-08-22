@@ -1,0 +1,7 @@
+# Bloquea el acceso web directo a esta carpeta (por si se usa la base SQLite acá).
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Deny from all
+</IfModule>
