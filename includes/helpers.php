@@ -148,6 +148,34 @@ function bitacora_entry_time(array $e): string
     return substr((string) $e['created_at'], 11, 5);
 }
 
+/** Detalle completo de un registro como pares [etiqueta, valor], para la vista expandida. */
+function bitacora_entry_detail_rows(array $e): array
+{
+    $rows = [];
+    $didIt = $e['meal_yesno'] === null ? null : (int) $e['meal_yesno'];
+    $isSkipped = in_array($e['type'], ['gym', 'water'], true) && $didIt === 0;
+
+    if ($e['type'] === 'weight') $rows[] = ['Peso', $e['weight_kg'] . ' kg'];
+    if (bitacora_is_meal_type($e['type'])) $rows[] = ['¿La comiste?', $didIt ? 'Sí' : 'No'];
+    if ($e['type'] === 'gym') $rows[] = ['¿Entrenaste?', $isSkipped ? 'No' : 'Sí'];
+    if ($e['type'] === 'water') $rows[] = ['¿Navegaste?', $isSkipped ? 'No' : 'Sí'];
+    if ($e['duration_min']) $rows[] = ['Duración', $e['duration_min'] . ' min'];
+    if ($e['calories']) $rows[] = ['Calorías', $e['calories'] . ' kcal'];
+    if ($e['meters']) $rows[] = ['Metros', $e['meters'] . ' m'];
+    if ($e['activity_name']) $rows[] = ['Actividad', $e['activity_name']];
+    if ($e['rpe']) $rows[] = ['Sensación', $e['rpe']];
+    if ($e['wind']) $rows[] = ['Viento', $e['wind']];
+    if ($e['tacks_gybes']) $rows[] = ['Viradas/trasluchadas', $e['tacks_gybes']];
+    if ($e['feeling']) $rows[] = ['Sensación', $e['feeling']];
+    if ($e['sleep_hours']) $rows[] = ['Horas dormidas', $e['sleep_hours'] . ' hs'];
+    if ($e['sleep_quality']) $rows[] = ['Calidad del sueño', $e['sleep_quality']];
+    if (!empty($e['fatigue'])) $rows[] = ['Nivel de cansancio', $e['fatigue'] . '/10'];
+    if (!empty($e['supplements'])) $rows[] = ['Suplementos', $e['supplements']];
+    if ($e['notes']) $rows[] = [$isSkipped ? 'Motivo' : 'Notas', $e['notes']];
+
+    return $rows;
+}
+
 /** Iniciales para el avatar de respaldo cuando no hay foto de perfil configurada. */
 function bitacora_initials(string $name): string
 {

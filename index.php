@@ -344,21 +344,36 @@ $subtitle = 'Cargá lo que hiciste hoy. Tarda menos de un minuto por actividad.'
                 <?php foreach ($entries as $e):
                     $meta = $types[$e['type']] ?? ['icon' => 'note', 'label' => $e['type']];
                     $bits = bitacora_entry_bits($e);
+                    $detailRows = bitacora_entry_detail_rows($e);
                 ?>
                 <li>
-                    <span class="icon"><?= bitacora_icon($meta['icon']) ?></span>
-                    <span class="details">
-                        <strong><?= h($meta['label']) ?></strong>
-                        <span class="entry-time"><?= h(bitacora_entry_time($e)) ?></span>
-                        <span class="meta"><?= h(implode(' · ', $bits)) ?></span>
-                        <?php if ($e['link_url']): ?>
-                            <br><a class="file-link" href="<?= h($e['link_url']) ?>" target="_blank" rel="noopener"><?= bitacora_icon('link') ?> Ver archivo GPS</a>
-                        <?php endif; ?>
-                        <?php if (!empty($e['photo_path'])): ?>
-                            <br><a href="<?= h($e['photo_path']) ?>" target="_blank" rel="noopener"><img class="meal-thumb" src="<?= h($e['photo_path']) ?>" alt="Foto de la comida"></a>
-                        <?php endif; ?>
-                    </span>
-                    <a class="btn small danger" href="<?= h(bitacora_url('delete.php', ['t' => $token, 'id' => $e['id'], 'date' => $date])) ?>" onclick="return confirm('¿Borrar este registro?')" aria-label="Borrar"><?= bitacora_icon('trash', 'icon-svg icon-btn') ?></a>
+                    <details class="entry-item">
+                        <summary>
+                            <span class="icon"><?= bitacora_icon($meta['icon']) ?></span>
+                            <span class="details">
+                                <strong><?= h($meta['label']) ?></strong>
+                                <span class="entry-time"><?= h(bitacora_entry_time($e)) ?></span>
+                                <span class="meta"><?= h(implode(' · ', $bits)) ?></span>
+                            </span>
+                        </summary>
+                        <div class="entry-body">
+                            <?php if (!empty($e['photo_path'])): ?>
+                                <a href="<?= h($e['photo_path']) ?>" target="_blank" rel="noopener">
+                                    <img class="entry-photo-full" src="<?= h($e['photo_path']) ?>" alt="Foto de la comida">
+                                </a>
+                            <?php endif; ?>
+                            <?php foreach ($detailRows as [$label, $value]): ?>
+                                <div class="entry-field-row">
+                                    <span class="field-label"><?= h($label) ?></span>
+                                    <span class="field-value"><?= h((string) $value) ?></span>
+                                </div>
+                            <?php endforeach; ?>
+                            <?php if ($e['link_url']): ?>
+                                <a class="file-link" href="<?= h($e['link_url']) ?>" target="_blank" rel="noopener"><?= bitacora_icon('link') ?> Ver archivo GPS / actividad</a>
+                            <?php endif; ?>
+                            <a class="btn small danger" href="<?= h(bitacora_url('delete.php', ['t' => $token, 'id' => $e['id'], 'date' => $date])) ?>" onclick="return confirm('¿Borrar este registro?')"><?= bitacora_icon('trash', 'icon-svg icon-btn') ?> Borrar</a>
+                        </div>
+                    </details>
                 </li>
                 <?php endforeach; ?>
             </ul>

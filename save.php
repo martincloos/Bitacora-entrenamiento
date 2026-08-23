@@ -206,11 +206,15 @@ if ($existingId) {
     unset($params['log_date'], $params['type']);
     $stmt->execute($params);
 } else {
+    // Se fija la hora acá (con el huso horario de config.php) en vez de dejar que la
+    // guarde la base de datos: MySQL usa su propio huso horario de servidor para
+    // CURRENT_TIMESTAMP, que no es necesariamente el de Argentina.
+    $params['created_at'] = date('Y-m-d H:i:s');
     $stmt = $pdo->prepare('
         INSERT INTO entries
-            (log_date, type, meal_yesno, duration_min, calories, rpe, weight_kg, sleep_hours, sleep_quality, wind, tacks_gybes, feeling, link_url, photo_path, meters, activity_name, fatigue, supplements, notes)
+            (log_date, type, meal_yesno, duration_min, calories, rpe, weight_kg, sleep_hours, sleep_quality, wind, tacks_gybes, feeling, link_url, photo_path, meters, activity_name, fatigue, supplements, notes, created_at)
         VALUES
-            (:log_date, :type, :meal_yesno, :duration_min, :calories, :rpe, :weight_kg, :sleep_hours, :sleep_quality, :wind, :tacks_gybes, :feeling, :link_url, :photo_path, :meters, :activity_name, :fatigue, :supplements, :notes)
+            (:log_date, :type, :meal_yesno, :duration_min, :calories, :rpe, :weight_kg, :sleep_hours, :sleep_quality, :wind, :tacks_gybes, :feeling, :link_url, :photo_path, :meters, :activity_name, :fatigue, :supplements, :notes, :created_at)
     ');
     $stmt->execute($params);
 }
